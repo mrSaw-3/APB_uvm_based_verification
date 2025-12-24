@@ -1,0 +1,44 @@
+class fun_cov extends uvm_subscriber #(seq_item);
+  `uvm_component_utils(func_cov);
+  
+  logic pwrite;
+  logic [15:0] paddr;
+  logic [15:0] pwdata,prdata;
+  
+  covergroup cg;
+    cp1: coverpoint pwrite{
+      bins wr = {0,1};
+    }
+    cp2: coverpoint paddr{
+      bins a[16] = {[0:65535]};
+    }
+    cp3: coverpoint pwdata{
+      bins b[16] = {[0:65535]};
+    }
+    cp4: coverpoint prdata{
+      bins c[16] = {[0:65535]};
+    }
+    
+    cp2_x_cp3: cross cp2,cp3;
+    cp2_x_cp4: cross cp2,cp4;
+  endgroup
+  
+  function new(string name="fun_cov",uvm_component parent =null);
+    super.new(name,parent);
+    cg=new;
+  endfunction
+  
+//   function void build_phase(uvm_phase phase);
+//     super.build_phase(phase);
+// //     cg=new
+//   endfunction
+  
+  function void write (seq_item t);
+    pwrite = t.PWRITE;
+    
+    
+    
+    cg.sample();
+  endfunction
+  
+endclass

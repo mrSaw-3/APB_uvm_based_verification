@@ -1,0 +1,50 @@
+module tb (Pclk,Prstn,Paddr,Pwrite,Penable,Psel,Pslverr,Pready,Pwdata,Prdata);
+  input bit Pclk,Prstn,Pwrite,Penable,Psel;
+  input bit [31:0] Pwdata;
+  input bit [7:0] Paddr;
+  output bit Pslverr,Pready;
+  output bit [31:0] Prdata;
+  
+  bit [31:0] mem [128];
+  
+  typedef enum bit[1:0] {idle,setup,access } states;
+  states PS,NS;
+  
+  always @(posedge clk) begin
+    if(!Pstn) PS = idle;
+    else PS = NS;
+  end
+  
+  always @(*) begin
+    case(PS)
+      idle :begin if(Psel & !Penable) NS = setup; end
+      setup: begin 
+        		if(!Psel | !penable) NS = idle;
+      			else begin
+                  NS = access;
+                  
+                  if(Pwrite )begin
+                    mem[Paddr] = Pwdata;
+                    Pready = 1'b1;
+                    Pslverr=0;
+                  end
+                  else begin
+                    Prdata = mem[Paddr];
+                    Pready = 1'b1;
+                    Pslverr=0;
+                  end
+                  
+                end
+      			end
+      access:
+        begin 
+          if(!Psel | !Penable ) begin  Pready = 0;NS = idle; end
+//       		else if (!Psel & !Penable) NS = idle;
+        end
+      
+    endcase
+    
+    
+  end
+  
+endmodule:
